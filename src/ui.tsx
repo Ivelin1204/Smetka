@@ -440,3 +440,30 @@ export function toTyping(n: number, locale: string): string {
 export function fromTyping(s: string, locale: string): number | null {
   return parseAmount(s, separators(locale).dec)
 }
+
+/** True while the app window is changing width (the menu opening or closing), and for a moment
+ *  after. Charts switch their own animation off meanwhile: otherwise every frame of the resize
+ *  restarts a tween from the previous shape, and the lines wobble behind the frame. */
+export function useWindowResizing(): boolean {
+  const [resizing, setResizing] = useState(false)
+  useEffect(() => {
+    const el = document.querySelector('.window')
+    if (!el) return
+    let width = el.getBoundingClientRect().width
+    let timer = 0
+    const ro = new ResizeObserver(([entry]) => {
+      const w = entry.contentRect.width
+      if (Math.abs(w - width) < 0.5) return
+      width = w
+      setResizing(true)
+      clearTimeout(timer)
+      timer = window.setTimeout(() => setResizing(false), 250)
+    })
+    ro.observe(el)
+    return () => {
+      ro.disconnect()
+      clearTimeout(timer)
+    }
+  }, [])
+  return resizing
+}

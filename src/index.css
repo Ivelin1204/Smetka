@@ -2339,8 +2339,10 @@ code {
   }
 }
 @media (min-width: 821px) and (hover: hover) and (pointer: fine) {
+  /* The menu's column follows its width, so opening it makes the window narrower instead of
+     covering it, frame by frame with the same spring. */
   .shell {
-    grid-template-columns: calc(var(--rail) + 14px) 1fr;
+    grid-template-columns: auto minmax(0, 1fr);
   }
   .sidebar {
     width: var(--rail);
@@ -2353,11 +2355,9 @@ code {
   .sidebar:hover,
   .sidebar:has(:focus-visible) {
     width: var(--rail-open);
-    /* Opening waits a little less — intent, not a fly-by. */
-    transition-delay: 0.07s;
-    box-shadow:
-      var(--glass-shadow),
-      24px 0 70px -30px rgba(0, 0, 0, 0.55);
+    /* Opening waits a little less, but long enough that crossing the rail on the way somewhere
+       else doesn't reflow the page. */
+    transition-delay: 0.12s;
   }
   .brand-name,
   .rail-label,

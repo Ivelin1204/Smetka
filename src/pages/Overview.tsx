@@ -11,9 +11,10 @@ import { formatMoney } from '../lib/money'
 import { detectRecurring } from '../lib/recurring'
 import { budgetStatus, cumulativeSpend, monthlySeries, spendByCategory, summarize } from '../lib/stats'
 import type { Transaction } from '../lib/types'
-import { CategoryIcon, fromTyping, Icon, Modal, Money, MoneyInput, Progress, toTyping, useCountUp, useToast } from '../ui'
+import { CategoryIcon, fromTyping, Icon, Modal, Money, MoneyInput, Progress, toTyping, useCountUp, useToast, useWindowResizing } from '../ui'
 
 export default function Overview({ txs, period, nav }: { txs: Transaction[]; period: PeriodCtx; nav: Nav }) {
+  const animate = !useWindowResizing()
   const { t, cat, locale } = useI18n()
   const { month, dayOfMonth } = period
   const budgets = useLiveQuery(() => db.budgets.toArray(), [], [])
@@ -96,8 +97,8 @@ export default function Overview({ txs, period, nav }: { txs: Transaction[]; per
                 <XAxis dataKey="day" tickLine={false} axisLine={false} interval={4} tick={{ fill: 'var(--muted)', fontSize: 12 }} />
                 <YAxis tickLine={false} axisLine={false} width={56} tickFormatter={fmtC} tick={{ fill: 'var(--muted)', fontSize: 12 }} />
                 <Tooltip content={<ChartTip format={fmt} labelPrefix={t('ov.day')} names={{ current: t('ov.paceThis'), previous: t('ov.pacePrev') }} />} />
-                <Area type="monotone" dataKey="previous" stroke="var(--muted)" strokeDasharray="4 4" strokeWidth={1.5} fill="none" dot={false} isAnimationActive animationDuration={700} />
-                <Area type="monotone" dataKey="current" stroke="var(--accent)" strokeWidth={2.5} fill="url(#gPace)" dot={false} isAnimationActive animationDuration={900} connectNulls={false} />
+                <Area type="monotone" dataKey="previous" stroke="var(--muted)" strokeDasharray="4 4" strokeWidth={1.5} fill="none" dot={false} isAnimationActive={animate} animationDuration={700} />
+                <Area type="monotone" dataKey="current" stroke="var(--accent)" strokeWidth={2.5} fill="url(#gPace)" dot={false} isAnimationActive={animate} animationDuration={900} connectNulls={false} />
               </AreaChart>
             </ResponsiveContainer>
           </div>
@@ -114,7 +115,7 @@ export default function Overview({ txs, period, nav }: { txs: Transaction[]; per
               <div className="donut">
                 <ResponsiveContainer>
                   <PieChart>
-                    <Pie data={pieData} dataKey="amount" nameKey="categoryId" innerRadius="68%" outerRadius="100%" paddingAngle={2} cornerRadius={4} stroke="none" animationDuration={800} onMouseLeave={() => setHoverCat(null)}>
+                    <Pie data={pieData} dataKey="amount" nameKey="categoryId" innerRadius="68%" outerRadius="100%" paddingAngle={2} cornerRadius={4} stroke="none" isAnimationActive={animate} animationDuration={800} onMouseLeave={() => setHoverCat(null)}>
                       {pieData.map((d) => (
                         <Cell key={d.categoryId} fill={CATEGORY_BY_ID[d.categoryId]?.color} opacity={hoverCat && hoverCat !== d.categoryId ? 0.3 : 1} onMouseEnter={() => setHoverCat(d.categoryId)} />
                       ))}
@@ -169,12 +170,12 @@ export default function Overview({ txs, period, nav }: { txs: Transaction[]; per
                 <XAxis dataKey="month" tickFormatter={shortMonth} tickLine={false} axisLine={false} tick={{ fill: 'var(--muted)', fontSize: 12 }} />
                 <YAxis tickLine={false} axisLine={false} width={56} tickFormatter={fmtC} tick={{ fill: 'var(--muted)', fontSize: 12 }} />
                 <Tooltip cursor={{ fill: 'var(--hover)' }} content={<ChartTip format={fmt} labelFormat={(m) => new Date(m + '-01T00:00:00').toLocaleDateString(locale, { month: 'long', year: 'numeric' })} names={{ income: t('ov.income'), expenses: t('ov.expenses') }} />} />
-                <Bar dataKey="income" radius={[5, 5, 0, 0]} maxBarSize={22} animationDuration={800}>
+                <Bar dataKey="income" radius={[5, 5, 0, 0]} maxBarSize={22} isAnimationActive={animate} animationDuration={800}>
                   {trend.map((m) => (
                     <Cell key={m.month} fill="var(--positive)" opacity={m.month === month ? 1 : 0.45} cursor="pointer" />
                   ))}
                 </Bar>
-                <Bar dataKey="expenses" radius={[5, 5, 0, 0]} maxBarSize={22} animationDuration={800}>
+                <Bar dataKey="expenses" radius={[5, 5, 0, 0]} maxBarSize={22} isAnimationActive={animate} animationDuration={800}>
                   {trend.map((m) => (
                     <Cell key={m.month} fill="var(--accent)" opacity={m.month === month ? 1 : 0.45} cursor="pointer" />
                   ))}
@@ -260,6 +261,7 @@ export default function Overview({ txs, period, nav }: { txs: Transaction[]; per
 
 /** What the account holds: from statement balances or a balance the user typed in, rolled through the transactions. */
 function BalanceCard({ txs, period }: { txs: Transaction[]; period: PeriodCtx }) {
+  const animate = !useWindowResizing()
   const { t, locale } = useI18n()
   const toast = useToast()
   const snapshots = useLiveQuery(() => db.balances.toArray(), [], undefined)
@@ -383,7 +385,7 @@ function BalanceCard({ txs, period }: { txs: Transaction[]; period: PeriodCtx })
                   ) : null
                 }
               />
-              <Area type="monotone" dataKey="balance" stroke="var(--positive)" strokeWidth={2.2} fill="url(#gBal)" dot={false} animationDuration={900} />
+              <Area type="monotone" dataKey="balance" stroke="var(--positive)" strokeWidth={2.2} fill="url(#gBal)" dot={false} isAnimationActive={animate} animationDuration={900} />
             </AreaChart>
           </ResponsiveContainer>
           <span className="muted small balance-range num">
