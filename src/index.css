@@ -63,6 +63,16 @@
   --ambient-a: rgba(124, 108, 255, 0.24);
   --ambient-b: rgba(61, 220, 151, 0.12);
   --ambient-c: rgba(76, 201, 240, 0.13);
+  --ambient-d: rgba(255, 93, 140, 0.07);
+  /* Glass pages: thicker and quieter than the menu, so content stays the focus. */
+  --card-fill: rgba(24, 24, 33, 0.5);
+  --card-sheen: rgba(255, 255, 255, 0.045);
+  --card-rim-hi: rgba(255, 255, 255, 0.2);
+  --card-rim-lo: rgba(255, 255, 255, 0.05);
+  --card-shadow: 0 24px 48px -30px rgba(0, 0, 0, 0.75);
+  --control: rgba(255, 255, 255, 0.045);
+  --control-hover: rgba(255, 255, 255, 0.08);
+  --control-sunk: rgba(0, 0, 0, 0.22);
 }
 
 [data-theme='light'] {
@@ -97,6 +107,15 @@
   --ambient-a: rgba(91, 71, 232, 0.16);
   --ambient-b: rgba(18, 166, 106, 0.08);
   --ambient-c: rgba(76, 201, 240, 0.12);
+  --ambient-d: rgba(255, 93, 140, 0.06);
+  --card-fill: rgba(255, 255, 255, 0.58);
+  --card-sheen: rgba(255, 255, 255, 0.55);
+  --card-rim-hi: rgba(255, 255, 255, 1);
+  --card-rim-lo: rgba(255, 255, 255, 0.4);
+  --card-shadow: 0 18px 40px -26px rgba(40, 30, 90, 0.28), 0 0 0 1px rgba(24, 22, 40, 0.06);
+  --control: rgba(255, 255, 255, 0.6);
+  --control-hover: rgba(255, 255, 255, 0.85);
+  --control-sunk: rgba(24, 22, 40, 0.05);
 }
 
 [data-theme='light'] .privacy,
@@ -298,7 +317,10 @@ code {
   background:
     radial-gradient(38vmax 38vmax at 6% 8%, var(--ambient-a), transparent 62%),
     radial-gradient(34vmax 34vmax at 2% 92%, var(--ambient-b), transparent 60%),
-    radial-gradient(30vmax 30vmax at 92% -6%, var(--ambient-c), transparent 60%);
+    radial-gradient(30vmax 30vmax at 92% -6%, var(--ambient-c), transparent 60%),
+    radial-gradient(32vmax 32vmax at 70% 55%, var(--ambient-a), transparent 62%),
+    radial-gradient(28vmax 28vmax at 38% 105%, var(--ambient-c), transparent 60%),
+    radial-gradient(26vmax 26vmax at 104% 96%, var(--ambient-d), transparent 60%);
 }
 .glass-defs {
   position: absolute;
@@ -660,7 +682,7 @@ code {
   align-items: center;
   background:
     radial-gradient(600px 200px at 100% 0%, color-mix(in oklab, var(--positive) 9%, transparent), transparent 70%),
-    var(--surface);
+    var(--card-fill);
 }
 .balance-main {
   display: flex;
@@ -2093,8 +2115,84 @@ code {
   }
 }
 
+
+/* ───────── Glass pages ───────── */
+/* Every card is a pane of frosted glass over the ambient colour: the light behind it shifts as
+   the page scrolls. Same rim and sheen as the menu, but heavier frost and a fainter edge, since
+   big surfaces read as thicker and the content on them has to stay legible. */
+.card {
+  position: relative;
+  isolation: isolate;
+  border: 0;
+  background: linear-gradient(180deg, var(--card-sheen), transparent 32%), var(--card-fill);
+  -webkit-backdrop-filter: blur(26px) saturate(170%);
+  backdrop-filter: blur(26px) saturate(170%);
+  box-shadow: var(--card-shadow);
+}
+.card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(160deg, var(--card-rim-hi), var(--card-rim-lo) 22%, transparent 50%, var(--card-rim-lo) 80%, color-mix(in oklab, var(--card-rim-hi) 55%, transparent));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+.card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(90% 40% at 12% 0%, var(--card-sheen), transparent 65%);
+  box-shadow: inset 0 10px 20px -18px var(--card-rim-hi);
+}
+/* Controls on glass are a lighter film of the same material, not solid boxes. */
+.select,
+.input,
+.search,
+.btn.ghost,
+.month-picker {
+  background: var(--control);
+}
+.select:hover,
+.btn.ghost:hover:not(:disabled) {
+  background: var(--control-hover);
+}
+.month-picker {
+  -webkit-backdrop-filter: blur(20px) saturate(170%);
+  backdrop-filter: blur(20px) saturate(170%);
+}
+.segmented {
+  background: var(--control-sunk);
+}
+.segmented-thumb {
+  background: var(--control-hover);
+}
+/* Day headers in the transaction list frost the rows that scroll under them. */
+.tx-date {
+  background: transparent;
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+}
+
 /* Accessibility: people who ask for less transparency or more contrast get solid surfaces. */
 @media (prefers-reduced-transparency: reduce) {
+  .card,
+  .tx-date,
+  .month-picker {
+    background: var(--surface);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  .card::after {
+    display: none;
+  }
   .glass,
   .glass.refracts {
     background: var(--surface);
@@ -2106,6 +2204,16 @@ code {
   }
 }
 @media (prefers-contrast: more) {
+  .card {
+    background: var(--surface);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    outline: 1px solid var(--border-strong);
+  }
+  .card::before,
+  .card::after {
+    display: none;
+  }
   .glass,
   .glass.refracts {
     background: var(--surface);
