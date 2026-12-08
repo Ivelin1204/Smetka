@@ -1,5 +1,6 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { lazy, Suspense, useEffect, useMemo, useState } from 'react'
+import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { springEasing, useLiquidGlass } from './glass'
 import { db } from './db'
 import { daysInMonth, monthKey, shiftMonth, todayISO } from './lib/dates'
 import type { Transaction } from './lib/types'
@@ -104,10 +105,13 @@ export default function App() {
 
   const empty = txs !== undefined && txs.length === 0
   const showWelcome = empty && route !== 'import' && route !== 'rules'
+  const glass = useLiquidGlass<HTMLElement>()
 
   return (
     <div className="shell">
-      <aside className="sidebar">
+      <div className="ambient" aria-hidden />
+      {glass.filter}
+      <aside ref={glass.ref} className={'sidebar glass' + (glass.refracts ? ' refracts' : '')} style={glass.style}>
         <a className="brand" href="#overview">
           <span className="brand-mark">
             <svg viewBox="0 0 32 32" width="30" height="30" aria-hidden>
@@ -123,6 +127,7 @@ export default function App() {
           {t('nav.importCta')}
         </a>
         <nav className="nav">
+          <Droplet route={route} />
           {NAV.map((n) => (
             <a
               key={n.route}
@@ -191,4 +196,55 @@ export function MonthPicker({ period }: { period: PeriodCtx }) {
       </button>
     </div>
   )
+}
+
+const reduceMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches
+
+/**
+ * The active-page lens. It measures the active item and glides to it on a spring, stretching a little
+ * along the way it travels — the "liquid" part — and settles back to its shape.
+ */
+function Droplet({ route }: { route: Route }) {
+  const ref = useRef<HTMLSpanElement>(null)
+  const last = useRef<{ x: number; y: number; w: number; h: number } | null>(null)
+
+  useLayoutEffect(() => {
+    // Its own parent, not a ref passed down: the parent's ref isn't attached yet when this first runs.
+    const drop = ref.current
+    const nav = drop?.parentElement
+    if (!nav || !drop) return
+    const place = (animate: boolean) => {
+      const item = nav.querySelector<HTMLElement>('.nav-item.on:not(.nav-import)')
+      if (!item || item.offsetParent === null) {
+        drop.style.opacity = '0'
+        last.current = null
+        return
+      }
+      const box = { x: item.offsetLeft, y: item.offsetTop, w: item.offsetWidth, h: item.offsetHeight }
+      const from = last.current
+      Object.assign(drop.style, { opacity: '1', width: `${box.w}px`, height: `${box.h}px`, translate: `${box.x}px ${box.y}px` })
+      if (animate && from && (from.x !== box.x || from.y !== box.y) && !reduceMotion()) {
+        const { easing, duration } = springEasing(0.74, 0.42)
+        drop.animate(
+          [
+            { translate: `${from.x}px ${from.y}px`, width: `${from.w}px`, height: `${from.h}px` },
+            { translate: `${box.x}px ${box.y}px`, width: `${box.w}px`, height: `${box.h}px` },
+          ],
+          { duration, easing },
+        )
+        const sideways = Math.abs(box.x - from.x) > Math.abs(box.y - from.y)
+        drop.animate([{ scale: '1 1' }, { scale: sideways ? '1.16 0.88' : '0.94 1.14', offset: 0.3 }, { scale: '1 1' }], {
+          duration: Math.round(duration * 0.75),
+          easing: 'cubic-bezier(.3,.7,.4,1)',
+        })
+      }
+      last.current = box
+    }
+    place(true)
+    const ro = new ResizeObserver(() => place(false))
+    ro.observe(nav)
+    return () => ro.disconnect()
+  }, [route])
+
+  return <span ref={ref} className="nav-droplet" aria-hidden />
 }

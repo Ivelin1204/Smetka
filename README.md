@@ -24,6 +24,7 @@
 - **Finds subscriptions.** It looks for charges from the same merchant at regular intervals for a steady amount. Groceries don't qualify because the amounts vary. It also flags price increases and shows the yearly cost.
 - **Projects budgets.** Monthly limits per category with a month-end projection at the current pace. It can also suggest a limit from your last three months.
 - **Undo, backup, restore.** Any import can be rolled back. All data exports to and restores from JSON.
+- **Liquid-glass navigation.** The menu is a floating pane of glass: frosted and tinted, with a lit rim, and in Chromium its edge refracts what is behind it through a displacement map drawn for its exact size and shape. The active page is marked by a lens that glides between items on a spring. It falls back to plain frost elsewhere and to solid surfaces for reduced transparency or higher contrast.
 - Bulgarian and English, dark and light themes, works on mobile, keyboard-accessible custom controls, respects `prefers-reduced-motion`.
 
 ## Try it

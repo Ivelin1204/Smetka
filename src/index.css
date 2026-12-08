@@ -29,6 +29,18 @@
   --warning: #ffb547;
   --shadow: 0 1px 0 rgba(255, 255, 255, 0.04) inset, 0 18px 40px -24px rgba(0, 0, 0, 0.7);
   --pop-shadow: 0 20px 50px -12px rgba(0, 0, 0, 0.65), 0 0 0 1px var(--border-strong);
+  /* Liquid glass */
+  --glass-tint: rgba(30, 30, 42, 0.42);
+  --glass-sheen: rgba(255, 255, 255, 0.07);
+  --glass-rim-hi: rgba(255, 255, 255, 0.5);
+  --glass-rim-lo: rgba(255, 255, 255, 0.07);
+  --glass-shadow: 0 30px 60px -28px rgba(0, 0, 0, 0.7), 0 2px 6px -2px rgba(0, 0, 0, 0.35);
+  --glass-ink: rgba(244, 241, 236, 0.74);
+  --drop-fill: linear-gradient(180deg, rgba(255, 255, 255, 0.17), rgba(255, 255, 255, 0.06));
+  --drop-rim: rgba(255, 255, 255, 0.36);
+  --ambient-a: rgba(124, 108, 255, 0.24);
+  --ambient-b: rgba(61, 220, 151, 0.12);
+  --ambient-c: rgba(76, 201, 240, 0.13);
 }
 
 [data-theme='light'] {
@@ -52,6 +64,25 @@
   --warning: #d48806;
   --shadow: 0 1px 2px rgba(20, 18, 14, 0.04), 0 14px 34px -22px rgba(20, 18, 14, 0.25);
   --pop-shadow: 0 18px 44px -14px rgba(20, 18, 14, 0.3), 0 0 0 1px var(--border-strong);
+  --glass-tint: rgba(255, 255, 255, 0.5);
+  --glass-sheen: rgba(255, 255, 255, 0.45);
+  --glass-rim-hi: rgba(255, 255, 255, 0.95);
+  --glass-rim-lo: rgba(255, 255, 255, 0.3);
+  --glass-shadow: 0 24px 50px -26px rgba(40, 30, 90, 0.3), 0 0 0 1px rgba(24, 22, 40, 0.07);
+  --glass-ink: rgba(23, 22, 31, 0.72);
+  --drop-fill: linear-gradient(180deg, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0.7));
+  --drop-rim: rgba(255, 255, 255, 1);
+  --ambient-a: rgba(91, 71, 232, 0.16);
+  --ambient-b: rgba(18, 166, 106, 0.08);
+  --ambient-c: rgba(76, 201, 240, 0.12);
+}
+
+[data-theme='light'] .privacy,
+[data-theme='light'] .chip-btn {
+  border-color: rgba(24, 22, 40, 0.1);
+}
+[data-theme='light'] .nav-item:hover {
+  background: rgba(255, 255, 255, 0.45);
 }
 
 /* ───────── Base ───────── */
@@ -232,20 +263,81 @@ code {
 /* ───────── Layout ───────── */
 .shell {
   display: grid;
-  grid-template-columns: 248px 1fr;
+  grid-template-columns: 262px 1fr;
   min-height: 100vh;
   min-height: 100dvh;
 }
+/* Soft colour behind everything, so the glass has something to bend and frost. */
+.ambient {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(38vmax 38vmax at 6% 8%, var(--ambient-a), transparent 62%),
+    radial-gradient(34vmax 34vmax at 2% 92%, var(--ambient-b), transparent 60%),
+    radial-gradient(30vmax 30vmax at 92% -6%, var(--ambient-c), transparent 60%);
+}
+.glass-defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+
+/* ───────── Liquid glass ───────── */
+.glass {
+  position: relative;
+  isolation: isolate;
+  background: linear-gradient(180deg, var(--glass-sheen), transparent 38%), var(--glass-tint);
+  -webkit-backdrop-filter: blur(22px) saturate(180%);
+  backdrop-filter: blur(22px) saturate(180%);
+  box-shadow: var(--glass-shadow);
+}
+/* Chromium: the rim bends what is behind it (see glass.tsx). */
+.glass.refracts {
+  backdrop-filter: var(--lg-filter) blur(12px) saturate(190%) brightness(1.03);
+}
+/* The rim: light catching the edge, brightest top-left and bottom-right. */
+.glass::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(150deg, var(--glass-rim-hi), var(--glass-rim-lo) 26%, transparent 50%, var(--glass-rim-lo) 74%, var(--glass-rim-hi));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+/* Body of the glass: a soft specular bloom and an inner glow along the edges. */
+.glass::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(130% 50% at 18% 0%, var(--glass-sheen), transparent 60%);
+  box-shadow:
+    inset 0 12px 22px -18px var(--glass-rim-hi),
+    inset 0 -14px 26px -22px var(--glass-rim-hi);
+}
+
 .sidebar {
   position: sticky;
-  top: 0;
-  height: 100vh;
-  height: 100dvh;
+  top: 14px;
+  height: calc(100vh - 28px);
+  height: calc(100dvh - 28px);
+  margin: 14px 0 14px 14px;
   display: flex;
   flex-direction: column;
-  gap: 28px;
-  padding: 26px 16px 20px;
-  border-right: 1px solid var(--border);
+  gap: 26px;
+  padding: 22px 14px 16px;
+  border-radius: 28px;
+  z-index: 20;
 }
 .brand {
   display: flex;
@@ -269,43 +361,59 @@ code {
   letter-spacing: -0.03em;
 }
 .nav {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: 3px;
 }
+/* The active page: a small lens of brighter glass that glides between items (animated in App.tsx). */
+.nav-droplet {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 0;
+  border-radius: 15px;
+  background: var(--drop-fill);
+  box-shadow:
+    inset 0 1px 0 var(--drop-rim),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.06),
+    0 8px 20px -10px rgba(0, 0, 0, 0.45),
+    0 0 0 0.5px rgba(255, 255, 255, 0.1);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
 .nav-item {
   position: relative;
+  z-index: 1;
   display: flex;
   align-items: center;
   gap: 12px;
   padding: 10px 12px;
-  border-radius: var(--radius-s);
-  color: var(--muted);
+  border-radius: 15px;
+  /* Over glass, plain grey washes out: a brighter, slightly heavier ink keeps it legible. */
+  color: var(--glass-ink);
   text-decoration: none;
-  font-weight: 600;
+  font-weight: 650;
   font-size: 14.5px;
-  transition: color 0.2s, background-color 0.2s;
+  letter-spacing: 0.005em;
+  transition: color 0.2s, background-color 0.2s, transform 0.15s var(--ease);
 }
 .nav-item:hover {
   color: var(--text);
-  background: var(--hover);
+  background: rgba(255, 255, 255, 0.05);
+}
+.nav-item:active {
+  transform: scale(0.97);
 }
 .nav-item.on {
   color: var(--text);
-  background: var(--surface-2);
+}
+.nav-item.on:hover {
+  background: transparent;
 }
 .nav-item.on svg {
   color: var(--accent);
-}
-.nav-item.on::before {
-  content: '';
-  position: absolute;
-  left: -16px;
-  top: 10px;
-  bottom: 10px;
-  width: 3px;
-  border-radius: 0 3px 3px 0;
-  background: var(--accent);
 }
 /* Import: the primary action. A full button in the sidebar, a raised round button in the mobile bar. */
 .import-cta {
@@ -330,11 +438,11 @@ code {
   gap: 8px;
   align-items: center;
   font-size: 12.5px;
-  color: var(--muted);
+  color: var(--glass-ink);
   padding: 10px 12px;
-  border-radius: var(--radius-s);
-  background: var(--surface);
-  border: 1px solid var(--border);
+  border-radius: 14px;
+  /* No second slab of glass on the glass: just a hairline. */
+  border: 1px solid rgba(255, 255, 255, 0.09);
 }
 .privacy svg {
   color: var(--positive);
@@ -349,11 +457,11 @@ code {
   min-width: 38px;
   height: 32px;
   padding: 0 10px;
-  border-radius: 9px;
-  border: 1px solid var(--border);
+  border-radius: 11px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
   font-weight: 700;
   font-size: 12.5px;
-  color: var(--muted);
+  color: var(--glass-ink);
   transition: color 0.2s, border-color 0.2s;
 }
 .chip-btn:hover {
@@ -1808,20 +1916,25 @@ code {
   .shell {
     grid-template-columns: 1fr;
   }
+  /* A floating capsule of glass; the page scrolls underneath it. */
   .sidebar {
     position: fixed;
     z-index: 50;
     top: auto;
-    bottom: 0;
-    left: 0;
-    right: 0;
+    bottom: calc(10px + env(safe-area-inset-bottom));
+    left: 10px;
+    right: 10px;
     height: auto;
-    padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
-    border-right: 0;
-    border-top: 1px solid var(--border);
-    background: color-mix(in oklab, var(--bg) 88%, transparent);
-    backdrop-filter: blur(16px);
+    margin: 0;
+    padding: 6px;
+    border-radius: 30px;
     flex-direction: row;
+  }
+  .nav-droplet {
+    border-radius: 24px;
+  }
+  .nav-item {
+    border-radius: 24px;
   }
   .brand,
   .sidebar-foot {
@@ -1863,14 +1976,18 @@ code {
     flex: 0 0 auto;
     align-self: center;
     justify-content: center;
-    width: 52px;
-    height: 52px;
-    margin: -22px 4px 0;
+    width: 50px;
+    height: 50px;
+    margin: 0 4px;
     padding: 0;
-    border-radius: 18px;
-    background: var(--accent-strong);
+    border-radius: 50%;
+    /* A drop of tinted glass: colour lives here, on its own layer. */
+    background: radial-gradient(120% 90% at 30% 15%, color-mix(in oklab, var(--accent) 80%, white), var(--accent-strong) 60%);
     color: #fff;
-    box-shadow: 0 10px 24px -8px var(--accent-strong), 0 0 0 4px var(--bg);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.55),
+      inset 0 -6px 12px -6px rgba(0, 0, 0, 0.35),
+      0 10px 22px -8px var(--accent-strong);
     transition: transform 0.25s var(--ease-spring);
   }
   .nav-import:active {
@@ -1951,5 +2068,31 @@ code {
   }
   .done-stats .big {
     font-size: 26px;
+  }
+}
+
+/* Accessibility: people who ask for less transparency or more contrast get solid surfaces. */
+@media (prefers-reduced-transparency: reduce) {
+  .glass,
+  .glass.refracts {
+    background: var(--surface);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  .glass::after {
+    display: none;
+  }
+}
+@media (prefers-contrast: more) {
+  .glass,
+  .glass.refracts {
+    background: var(--surface);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    outline: 1px solid var(--border-strong);
+  }
+  .glass::before,
+  .glass::after {
+    display: none;
   }
 }
