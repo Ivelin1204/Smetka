@@ -2230,32 +2230,28 @@ code {
 }
 
 /* ───────── Phone bar: only the current page is named ───────── */
-@keyframes label-in {
-  from {
-    opacity: 0;
-    filter: blur(4px);
-    transform: translateX(-6px);
-  }
-}
+/* Phone bar: icons only, every slot the same width, so nothing stretches when a tab becomes active. */
 @media (max-width: 820px) {
   .nav {
     justify-content: space-between;
     gap: 2px;
   }
   .nav-item {
-    flex: 0 0 auto;
-    flex-direction: row;
-    gap: 7px;
+    flex: 1 1 0;
+    justify-content: center;
     height: 50px;
-    padding: 0 15px;
-    font-size: 13px;
+    padding: 0;
   }
-  .nav-item:not(.on):not(.nav-import) .nav-short {
+  .nav-item span {
     display: none;
   }
-  .nav-item.on .nav-short {
-    max-width: 110px;
-    animation: label-in 0.35s var(--ease) both 0.06s;
+  .nav-item svg {
+    width: 22px;
+    height: 22px;
+  }
+  .nav-item.nav-import {
+    flex: 0 0 50px;
+    width: 50px;
   }
 }
 
