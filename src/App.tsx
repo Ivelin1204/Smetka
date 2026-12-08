@@ -111,7 +111,8 @@ export default function App() {
     <div className="shell">
       <div className="ambient" aria-hidden />
       {glass.filter}
-      <aside ref={glass.ref} className={'sidebar glass' + (glass.refracts ? ' refracts' : '')} style={glass.style}>
+      {/* className stays constant: useLiquidGlass adds/removes `refracts` on the element itself. */}
+      <aside ref={glass.ref} className="sidebar glass">
         <a className="brand" href="#overview">
           <span className="brand-mark">
             <svg viewBox="0 0 32 32" width="30" height="30" aria-hidden>
@@ -124,7 +125,7 @@ export default function App() {
         {/* Importing is the main action, so it is a button of its own rather than a menu row. */}
         <a href="#import" className={'btn primary import-cta' + (route === 'import' ? ' on' : '')} aria-current={route === 'import' ? 'page' : undefined}>
           <Icon name="upload" size={18} />
-          {t('nav.importCta')}
+          <span className="rail-label">{t('nav.importCta')}</span>
         </a>
         <nav className="nav">
           <Droplet route={route} />
@@ -134,7 +135,7 @@ export default function App() {
               href={`#${n.route}`}
               className={'nav-item' + (n.route === 'import' ? ' nav-import' : '') + (route === n.route ? ' on' : '')}
               aria-current={route === n.route ? 'page' : undefined}
-              aria-label={n.route === 'import' ? t('nav.importCta') : undefined}
+              aria-label={n.route === 'import' ? t('nav.importCta') : t(n.key)}
             >
               <Icon name={n.icon} size={19} />
               <span className="nav-long">{t(n.key)}</span>
@@ -145,7 +146,7 @@ export default function App() {
         <div className="sidebar-foot">
           <div className="privacy">
             <Icon name="lock" size={15} />
-            {t('privacy.badge')}
+            <span className="rail-label">{t('privacy.badge')}</span>
           </div>
           <div className="quick-toggles">
             <button className="chip-btn" onClick={() => setLang(lang === 'bg' ? 'en' : 'bg')} aria-label={t('set.language')}>
@@ -199,6 +200,13 @@ export function MonthPicker({ period }: { period: PeriodCtx }) {
 }
 
 const reduceMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches
+
+// One spring for CSS transitions too (the rail opening), so the whole menu moves alike.
+{
+  const { easing, duration } = springEasing(0.82, 0.4)
+  document.documentElement.style.setProperty('--spring', easing)
+  document.documentElement.style.setProperty('--spring-dur', `${duration}ms`)
+}
 
 /**
  * The active-page lens. It measures the active item and glides to it on a spring, stretching a little

@@ -1,4 +1,4 @@
-import { useId, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 
 /**
@@ -82,34 +82,48 @@ export function useLiquidGlass<T extends HTMLElement>({ bezel = 18, strength = 3
   const id = 'lg' + useId().replace(/[^a-zA-Z0-9]/g, '')
   const [lens, setLens] = useState<Lens | null>(null)
 
+  // The hook owns the `refracts` class and the --lg-filter variable on the element (not React's
+  // className), so it can switch refraction off for the frames where the shape is changing.
   useLayoutEffect(() => {
     const el = ref.current
     if (!el || !canRefract) return
-    let raf = 0
-    const measure = () => {
-      cancelAnimationFrame(raf)
-      raf = requestAnimationFrame(() => {
-        const w = Math.round(el.offsetWidth)
-        const h = Math.round(el.offsetHeight)
-        if (w < 2 || h < 2) return
-        // The shape comes from CSS, so the lens follows the layout (sidebar on desktop, capsule on phones).
-        const radius = parseFloat(getComputedStyle(el).borderTopLeftRadius) || 0
-        setLens((cur) => (cur && cur.w === w && cur.h === h && cur.radius === radius ? cur : { w, h, radius, url: drawLensMap(w, h, radius, bezel) }))
+    let timer = 0
+    const settle = () => {
+      const w = Math.round(el.offsetWidth)
+      const h = Math.round(el.offsetHeight)
+      if (w < 2 || h < 2) return
+      // The shape comes from CSS, so the lens follows the layout (sidebar on desktop, capsule on phones).
+      const radius = parseFloat(getComputedStyle(el).borderTopLeftRadius) || 0
+      setLens((cur) => {
+        if (cur && cur.w === w && cur.h === h && cur.radius === radius) {
+          el.classList.add('refracts')
+          return cur
+        }
+        return { w, h, radius, url: drawLensMap(w, h, radius, bezel) }
       })
     }
-    const ro = new ResizeObserver(measure)
+    const onResize = () => {
+      // Mid-animation (the rail opening, a rotation): plain frost until the size holds still,
+      // then a lens drawn for the new shape. Redrawing every frame would be wasted work.
+      el.classList.remove('refracts')
+      clearTimeout(timer)
+      timer = window.setTimeout(settle, 140)
+    }
+    const ro = new ResizeObserver(onResize)
     ro.observe(el)
-    const mq = matchMedia('(max-width: 820px)')
-    mq.addEventListener('change', measure)
-    measure()
     return () => {
       ro.disconnect()
-      mq.removeEventListener('change', measure)
-      cancelAnimationFrame(raf)
+      clearTimeout(timer)
     }
   }, [bezel])
 
-  const style = (lens ? { ['--lg-filter' as string]: `url(#${id})` } : {}) as CSSProperties
+  useLayoutEffect(() => {
+    const el = ref.current
+    if (!el || !lens) return
+    el.style.setProperty('--lg-filter', `url(#${id})`)
+    el.classList.add('refracts')
+  }, [lens, id])
+
   const filter: ReactNode = lens
     ? createPortal(
         <svg className="glass-defs" width="0" height="0" aria-hidden focusable="false">
@@ -121,7 +135,7 @@ export function useLiquidGlass<T extends HTMLElement>({ bezel = 18, strength = 3
         document.body,
       )
     : null
-  return { ref, style, filter, refracts: !!lens }
+  return { ref, filter }
 }
 
 /* ───────── Spring easing ───────── */

@@ -290,13 +290,13 @@ code {
   position: relative;
   isolation: isolate;
   background: linear-gradient(180deg, var(--glass-sheen), transparent 38%), var(--glass-tint);
-  -webkit-backdrop-filter: blur(22px) saturate(180%);
-  backdrop-filter: blur(22px) saturate(180%);
+  -webkit-backdrop-filter: blur(16px) saturate(185%);
+  backdrop-filter: blur(16px) saturate(185%);
   box-shadow: var(--glass-shadow);
 }
 /* Chromium: the rim bends what is behind it (see glass.tsx). */
 .glass.refracts {
-  backdrop-filter: var(--lg-filter) blur(12px) saturate(190%) brightness(1.03);
+  backdrop-filter: var(--lg-filter) blur(14px) saturate(190%) brightness(1.03);
 }
 /* The rim: light catching the edge, brightest top-left and bottom-right. */
 .glass::before {
@@ -2094,5 +2094,145 @@ code {
   .glass::before,
   .glass::after {
     display: none;
+  }
+}
+
+/* ───────── Desktop rail: labels only when needed ───────── */
+/* With a mouse, the menu rests as a slim rail of icons and opens over the page on hover or
+   keyboard focus. Without one (tablets), it simply stays open. */
+:root {
+  --rail: 76px;
+  --rail-open: 252px;
+  --spring: cubic-bezier(0.3, 1.15, 0.4, 1);
+  --spring-dur: 450ms;
+}
+@media (min-width: 821px) {
+  .sidebar {
+    width: var(--rail-open);
+  }
+  .brand-name,
+  .rail-label,
+  .nav-long {
+    white-space: nowrap;
+  }
+  .nav-item,
+  .import-cta,
+  .privacy,
+  .brand {
+    overflow: hidden;
+  }
+  /* Labels don't shrink (nowrap), so icons must not either — or the rail squeezes them to nothing. */
+  .nav-item > svg,
+  .import-cta > svg,
+  .privacy > svg,
+  .brand-mark {
+    flex: none;
+  }
+  .import-cta {
+    justify-content: flex-start;
+    padding: 0 15px;
+    margin: -10px 0 -8px;
+  }
+  .nav-item {
+    padding: 10px 14.5px;
+  }
+  .brand {
+    padding: 0 9px;
+  }
+  .privacy {
+    padding: 10px 15.5px;
+  }
+  /* Fixed width, so the text wraps the same way whether the rail is open or not. */
+  .privacy .rail-label {
+    flex: none;
+    width: 168px;
+    white-space: normal;
+  }
+  .quick-toggles {
+    padding: 0 5px;
+  }
+}
+@media (min-width: 821px) and (hover: hover) and (pointer: fine) {
+  .shell {
+    grid-template-columns: calc(var(--rail) + 14px) 1fr;
+  }
+  .sidebar {
+    width: var(--rail);
+    overflow: hidden;
+    /* Closing waits a beat, so brushing past the edge doesn't snap it shut. */
+    transition:
+      width var(--spring-dur) var(--spring) 0.22s,
+      box-shadow 0.3s ease 0.22s;
+  }
+  .sidebar:hover,
+  .sidebar:has(:focus-visible) {
+    width: var(--rail-open);
+    /* Opening waits a little less — intent, not a fly-by. */
+    transition-delay: 0.07s;
+    box-shadow:
+      var(--glass-shadow),
+      24px 0 70px -30px rgba(0, 0, 0, 0.55);
+  }
+  .brand-name,
+  .rail-label,
+  .nav-long {
+    opacity: 0;
+    filter: blur(3px);
+    transition:
+      opacity 0.16s ease 0.18s,
+      filter 0.16s ease 0.18s;
+  }
+  .sidebar:hover :is(.brand-name, .rail-label, .nav-long),
+  .sidebar:has(:focus-visible) :is(.brand-name, .rail-label, .nav-long) {
+    opacity: 1;
+    filter: none;
+    transition-delay: 0.16s;
+  }
+  .quick-toggles {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  /* Closed, the privacy note is just its lock; open, the text grows in above it. */
+  .privacy .rail-label {
+    max-height: 0;
+    transition:
+      opacity 0.16s ease 0.18s,
+      filter 0.16s ease 0.18s,
+      max-height var(--spring-dur) var(--spring) 0.22s;
+  }
+  .sidebar:hover .privacy .rail-label,
+  .sidebar:has(:focus-visible) .privacy .rail-label {
+    max-height: 3em;
+    transition-delay: 0.16s, 0.16s, 0.07s;
+  }
+}
+
+/* ───────── Phone bar: only the current page is named ───────── */
+@keyframes label-in {
+  from {
+    opacity: 0;
+    filter: blur(4px);
+    transform: translateX(-6px);
+  }
+}
+@media (max-width: 820px) {
+  .nav {
+    justify-content: space-between;
+    gap: 2px;
+  }
+  .nav-item {
+    flex: 0 0 auto;
+    flex-direction: row;
+    gap: 7px;
+    height: 50px;
+    padding: 0 15px;
+    font-size: 13px;
+  }
+  .nav-item:not(.on):not(.nav-import) .nav-short {
+    display: none;
+  }
+  .nav-item.on .nav-short {
+    max-width: 110px;
+    animation: label-in 0.35s var(--ease) both 0.06s;
   }
 }
