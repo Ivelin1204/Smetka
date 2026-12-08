@@ -1,6 +1,7 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { springEasing, useLiquidGlass } from './glass'
+import { useTypography } from './fonts'
 import { db } from './db'
 import { daysInMonth, monthKey, shiftMonth, todayISO } from './lib/dates'
 import type { Transaction } from './lib/types'
@@ -84,6 +85,7 @@ export default function App() {
   const { t, lang, setLang } = useI18n()
   const [route, nav] = useHashRoute()
   const [theme, setTheme] = useTheme()
+  const typo = useTypography()
   const txs = useLiveQuery(() => db.transactions.orderBy('date').reverse().toArray(), [], undefined as Transaction[] | undefined)
 
   const months = useMemo(() => {
@@ -172,7 +174,7 @@ export default function App() {
         ) : route === 'budgets' ? (
           <Budgets txs={txs} period={period} />
         ) : (
-          <Settings theme={theme} setTheme={setTheme} />
+          <Settings theme={theme} setTheme={setTheme} typo={typo} />
         )}
         </Suspense>
       </main>

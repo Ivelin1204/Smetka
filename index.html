@@ -8,7 +8,7 @@
     <meta name="description" content="Smetka — private personal finance dashboard. Import bank CSV statements, auto-categorize spending, track budgets and subscriptions. Runs entirely in your browser." />
     <title>Smetka — personal finance, privately</title>
     <script>
-      try { var th = localStorage.getItem('smetka.theme'); if (th) document.documentElement.dataset.theme = th } catch (e) {}
+      try { var d = document.documentElement, th = localStorage.getItem('smetka.theme'), f = localStorage.getItem('smetka.font'), c = localStorage.getItem('smetka.cyr'); if (th) d.dataset.theme = th; if (f) d.dataset.font = f; if (c) d.dataset.cyr = c } catch (e) {}
     </script>
   </head>
   <body>

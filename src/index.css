@@ -8,6 +8,28 @@
   --ease-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
 }
 
+/* ───────── Typeface choice (Settings → Appearance) ───────── */
+[data-font='inter'] {
+  --font-body: 'Inter Variable', system-ui, sans-serif;
+  --font-display: 'Inter Variable', system-ui, sans-serif;
+}
+[data-font='onest'] {
+  --font-body: 'Onest Variable', system-ui, sans-serif;
+  --font-display: 'Onest Variable', system-ui, sans-serif;
+}
+[data-font='montserrat'] {
+  --font-body: 'Montserrat Variable', system-ui, sans-serif;
+  --font-display: 'Montserrat Variable', system-ui, sans-serif;
+}
+[data-font='geologica'] {
+  --font-body: 'Geologica Variable', system-ui, sans-serif;
+  --font-display: 'Geologica Variable', system-ui, sans-serif;
+}
+/* Standard Cyrillic forms: switch off the Bulgarian localized glyphs the fonts apply for lang="bg". */
+[data-cyr='standard'] body {
+  font-feature-settings: 'locl' 0;
+}
+
 [data-theme='dark'] {
   color-scheme: dark;
   --bg: #0f1014;
@@ -2235,4 +2257,24 @@ code {
     max-width: 110px;
     animation: label-in 0.35s var(--ease) both 0.06s;
   }
+}
+
+/* Font picker: each option previews its own typeface; the two letterform buttons show their own forms. */
+.font-select {
+  min-width: 230px;
+}
+.font-option {
+  display: inline-flex;
+  gap: 8px;
+  align-items: baseline;
+  white-space: nowrap;
+}
+.font-option b {
+  font-weight: 650;
+}
+.cyr-bg {
+  font-feature-settings: 'locl' 1;
+}
+.cyr-std {
+  font-feature-settings: 'locl' 0;
 }
