@@ -1,7 +1,7 @@
 /* ───────── Tokens ───────── */
 :root {
-  --font-body: 'Manrope Variable', system-ui, sans-serif;
-  --font-display: 'Outfit Variable', 'Manrope Variable', system-ui, sans-serif;
+  --font-body: 'Inter Variable', system-ui, sans-serif;
+  --font-display: 'Inter Variable', system-ui, sans-serif;
   --radius: 18px;
   --radius-s: 11px;
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
@@ -9,9 +9,9 @@
 }
 
 /* ───────── Typeface choice (Settings → Appearance) ───────── */
-[data-font='inter'] {
-  --font-body: 'Inter Variable', system-ui, sans-serif;
-  --font-display: 'Inter Variable', system-ui, sans-serif;
+[data-font='manrope'] {
+  --font-body: 'Manrope Variable', system-ui, sans-serif;
+  --font-display: 'Outfit Variable', 'Manrope Variable', system-ui, sans-serif;
 }
 [data-font='onest'] {
   --font-body: 'Onest Variable', system-ui, sans-serif;

@@ -4,11 +4,11 @@ import '@fontsource-variable/montserrat'
 import '@fontsource-variable/geologica'
 import { useEffect, useState } from 'react'
 
-/** Typefaces the app can be set in. All have full Cyrillic. "manrope" is the original pairing. */
+/** Typefaces the app can be set in. All have full Cyrillic. "inter" is the default. */
 // bgForms: whether the font has Bulgarian letterforms at all (Inter and Onest only draw the standard ones).
 export const FONTS = [
-  { id: 'manrope', name: 'Manrope + Outfit', family: "'Manrope Variable'", bgForms: true },
   { id: 'inter', name: 'Inter', family: "'Inter Variable'", bgForms: false },
+  { id: 'manrope', name: 'Manrope + Outfit', family: "'Manrope Variable'", bgForms: true },
   { id: 'onest', name: 'Onest', family: "'Onest Variable'", bgForms: false },
   { id: 'montserrat', name: 'Montserrat', family: "'Montserrat Variable'", bgForms: true },
   { id: 'geologica', name: 'Geologica', family: "'Geologica Variable'", bgForms: true },
@@ -38,11 +38,11 @@ function save(key: string, value: string) {
 
 /** Font and letterform choice, kept on <html> as data-font / data-cyr so CSS can switch everything at once. */
 export function useTypography() {
-  const [font, setFont] = useState<FontId>(() => read('smetka.font', FONTS.map((f) => f.id), 'manrope'))
+  const [font, setFont] = useState<FontId>(() => read('smetka.typeface', FONTS.map((f) => f.id), 'inter'))
   const [cyr, setCyr] = useState<CyrillicStyle>(() => read('smetka.cyr', ['bg', 'standard'], 'bg'))
   useEffect(() => {
     document.documentElement.dataset.font = font
-    save('smetka.font', font)
+    save('smetka.typeface', font)
   }, [font])
   useEffect(() => {
     document.documentElement.dataset.cyr = cyr
