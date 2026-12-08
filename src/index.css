@@ -83,6 +83,8 @@
   --control-hover: rgba(255, 255, 255, 0.08);
   --control-sunk: rgba(0, 0, 0, 0.22);
   --day-head: rgba(23, 24, 34, 0.86);
+  --scroll-thumb: rgba(255, 255, 255, 0.16);
+  --scroll-thumb-hover: rgba(255, 255, 255, 0.3);
 }
 
 [data-theme='light'] {
@@ -135,6 +137,8 @@
   --control-hover: rgba(255, 255, 255, 0.85);
   --control-sunk: rgba(24, 22, 40, 0.05);
   --day-head: rgba(250, 249, 253, 0.88);
+  --scroll-thumb: rgba(24, 22, 40, 0.18);
+  --scroll-thumb-hover: rgba(24, 22, 40, 0.32);
 }
 
 [data-theme='light'] .privacy,
@@ -2183,8 +2187,50 @@ code {
   height: 100%;
   overflow-y: auto;
   overscroll-behavior: contain;
-  scrollbar-width: thin;
-  scrollbar-color: var(--border-strong) transparent;
+}
+
+/* Scrollbars: a slim pill floating inside the glass, clear of the rounded corners, with no track
+   or arrows. Chromium and Safari draw it from the pseudo-elements; Firefox gets the thin native one. */
+.window > .main::-webkit-scrollbar,
+.popover::-webkit-scrollbar {
+  width: 16px;
+  height: 16px;
+}
+.window > .main::-webkit-scrollbar-track,
+.popover::-webkit-scrollbar-track {
+  background: transparent;
+}
+.window > .main::-webkit-scrollbar-track {
+  margin-block: 30px;
+}
+.popover::-webkit-scrollbar-track {
+  margin-block: 10px;
+}
+.window > .main::-webkit-scrollbar-thumb,
+.popover::-webkit-scrollbar-thumb {
+  min-height: 48px;
+  border: 5px solid transparent;
+  border-radius: 99px;
+  background: var(--scroll-thumb) padding-box;
+}
+.window > .main::-webkit-scrollbar-thumb:hover,
+.popover::-webkit-scrollbar-thumb:hover {
+  background: var(--scroll-thumb-hover) padding-box;
+}
+.window > .main::-webkit-scrollbar-thumb:active {
+  border-width: 4px;
+}
+.window > .main::-webkit-scrollbar-button,
+.popover::-webkit-scrollbar-button,
+.window > .main::-webkit-scrollbar-corner {
+  display: none;
+}
+@supports not selector(::-webkit-scrollbar) {
+  .window > .main,
+  .popover {
+    scrollbar-width: thin;
+    scrollbar-color: var(--scroll-thumb) transparent;
+  }
 }
 .card {
   background: var(--pane);
