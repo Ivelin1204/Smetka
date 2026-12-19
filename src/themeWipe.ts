@@ -39,7 +39,7 @@ export function wipeTheme(apply: () => void) {
   }
   const { x, y } = origin()
   // Radius that reaches the farthest corner, plus the soft edge, so the old theme is fully covered.
-  const r = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y)) * 1.06
+  const r = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y)) * 1.1
   const root = document.documentElement
   root.classList.add('theme-wiping') // freeze colour transitions so the new snapshot is final
   const vt = doc.startViewTransition(() => flushSync(apply))
