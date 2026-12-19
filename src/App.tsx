@@ -1,7 +1,8 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { springEasing, useLiquidGlass } from './glass'
 import { useTypography } from './fonts'
+import { wipeTheme } from './themeWipe'
 import { db } from './db'
 import { daysInMonth, monthKey, shiftMonth, todayISO } from './lib/dates'
 import type { Transaction } from './lib/types'
@@ -69,7 +70,15 @@ function useTheme() {
       /* ignore */
     }
   }, [theme])
-  return [theme, setTheme] as const
+  // Switching spreads the new theme out from the toggle (see themeWipe.ts).
+  const switchTheme = useCallback((next: 'dark' | 'light') => {
+    if (next === document.documentElement.dataset.theme) return
+    wipeTheme(() => {
+      setTheme(next)
+      document.documentElement.dataset.theme = next
+    })
+  }, [])
+  return [theme, switchTheme] as const
 }
 
 export interface PeriodCtx {

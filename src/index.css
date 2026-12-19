@@ -2484,3 +2484,25 @@ code {
 .cyr-std {
   font-feature-settings: 'locl' 0;
 }
+
+/* ───────── Dark-mode wipe ───────── */
+/* The new theme is a soft-edged disc of ink that grows from the toggle (sizes set in themeWipe.ts).
+   The old snapshot stays still underneath; nothing cross-fades. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+::view-transition-new(root) {
+  -webkit-mask-image: radial-gradient(closest-side, #000 92%, transparent 100%);
+  mask-image: radial-gradient(closest-side, #000 92%, transparent 100%);
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+}
+/* While the snapshot is taken, colours jump straight to the new theme instead of easing. */
+.theme-wiping,
+.theme-wiping *,
+.theme-wiping *::before,
+.theme-wiping *::after {
+  transition: none !important;
+}
